@@ -10,7 +10,7 @@ A retrieval-augmented generation (RAG) chatbot that answers questions **strictly
 
 ## What it does
 
-- You drop `.txt` / `.md` documents into `docs/` and run one command to index them.
+- Drop `.txt` / `.md` documents into `docs/` and run one command to index them.
 - A web chat UI lets anyone ask questions; answers are grounded in the retrieved document chunks (with source attribution) instead of hallucinating.
 - Includes an automated evaluation suite (`eval.py`) that runs 25 question–answer checks against a test document — **currently 25/25 passing**.
 
@@ -64,7 +64,7 @@ export MISTRAL_API_KEY="your-key-here"
 ├── eval.py        # 25-question automated RAG evaluation
 ├── app.py         # FastAPI server: /api/chat + serves the UI
 ├── static/index.html
-├── docs/          # your knowledge base (sample.md + classification_methods_rag_test.txt)
+├── docs/          # sample.md + classification_methods_rag_test.txt
 ├── assets/        # demo.mp4 (screen recording)
 └── chroma_db/     # generated vector store (gitignored)
 ```
