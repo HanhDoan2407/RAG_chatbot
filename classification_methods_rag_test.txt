@@ -1,0 +1,908 @@
+CLASSIFICATION METHODS — RAG TEST KNOWLEDGE DOCUMENT Version: 1.0
+Purpose: Test retrieval-augmented generation (RAG), factual question
+answering, comparison, and multi-step reasoning. Scope: Introductory
+supervised machine-learning classification methods. Audience: Beginner
+to intermediate learners.
+
+====================================================================== 1.
+WHAT IS CLASSIFICATION?
+======================================================================
+
+Classification is a supervised machine-learning task in which a model
+learns from labelled examples and predicts a discrete class label for
+new observations.
+
+A labelled training dataset contains: - Features (also called predictors
+or independent variables): information used to make a prediction. -
+Target (also called label or dependent variable): the category to be
+predicted.
+
+Examples: - Email spam detection: spam or not spam. - Loan default
+prediction: default or no default. - Customer churn prediction: churn or
+remain. - Image recognition: cat, dog, or bird. - Medical screening:
+positive or negative.
+
+Classification differs from regression. Classification predicts
+categories; regression predicts a numeric quantity, such as house price
+or monthly revenue.
+
+Common classification task types: - Binary classification: exactly two
+target classes, such as yes/no. - Multiclass classification: more than
+two mutually exclusive classes, such as low, medium, or high risk. -
+Multilabel classification: one observation can have several labels at
+the same time, such as an article tagged both “finance” and
+“technology.”
+
+A classifier may output a predicted class, a probability for each class,
+or both. A probability is not automatically a guarantee that the
+prediction is correct.
+
+======================================================================
+2. LOGISTIC REGRESSION
+======================================================================
+
+Logistic regression is a statistical classification method commonly used
+for binary classification. Despite the word “regression” in its name, it
+predicts class probabilities.
+
+For binary classification, logistic regression models the probability
+that the target equals 1. It applies the logistic (sigmoid) function to
+a linear combination of the input features:
+
+p(Y = 1 | X) = 1 / (1 + exp(-(b0 + b1x1 + … + bkxk)))
+
+Here: - p(Y = 1 | X) is the estimated probability of class 1 given the
+features. - b0 is the intercept. - b1 through bk are model
+coefficients. - x1 through xk are feature values. - exp() is the
+exponential function.
+
+The model converts a linear score into a probability between 0 and 1. A
+classification threshold is then used to turn the probability into a
+class prediction. With a threshold of 0.5, a probability of 0.72 is
+classified as class 1, while 0.31 is classified as class 0. The
+threshold can be changed to reflect business costs or class imbalance.
+
+Interpretation: A positive coefficient means that, holding other
+included features constant, an increase in that feature increases the
+log-odds of class 1. A negative coefficient decreases the log-odds. The
+exponentiated coefficient, exp(b), is an odds ratio for a one-unit
+increase in the feature, assuming the model specification is
+appropriate.
+
+Advantages: - Relatively easy to interpret. - Fast to train on many
+datasets. - Produces probabilities. - Often a useful baseline model. -
+Can be regularized to reduce overfitting.
+
+Limitations: - A basic logistic regression model assumes a linear
+relationship between predictors and the log-odds. - It may underperform
+when the true decision boundary is highly nonlinear. - Correlated
+predictors can make individual coefficients unstable or difficult to
+interpret. - It can be affected by outliers and poor feature
+specification.
+
+Regularization: - L1 regularization (lasso) can shrink some coefficients
+exactly to zero and perform a form of feature selection. - L2
+regularization (ridge) shrinks coefficients toward zero but generally
+does not make them exactly zero. - The regularization strength is a
+hyperparameter and should be selected using validation or
+cross-validation.
+
+Example: A bank predicts whether a customer will default on a loan.
+Features might include debt-to-income ratio, employment length, and
+credit history. Logistic regression estimates the probability of
+default. The bank may choose a threshold based on the relative cost of
+approving a risky loan and rejecting a creditworthy applicant.
+
+======================================================================
+3. K-NEAREST NEIGHBORS (KNN)
+======================================================================
+
+K-nearest neighbors is a non-parametric, instance-based classification
+method. It predicts the class of a new observation by examining the
+labels of the K closest observations in the training dataset.
+
+Basic procedure: 1. Choose a value for K. 2. Calculate the distance from
+the new observation to each training observation. 3. Identify the K
+nearest training observations. 4. Use majority voting to assign the
+predicted class. 5. Optionally use distance-weighted voting, giving
+closer neighbors more influence.
+
+A common distance measure is Euclidean distance:
+
+distance(x, z) = sqrt(sum over j of (x_j - z_j)^2)
+
+The choice of distance metric depends on the data. Manhattan distance,
+for example, sums absolute coordinate differences. For mixed numerical
+and categorical data, a suitable mixed-type distance or preprocessing
+approach is needed.
+
+The value of K matters: - A very small K can produce a flexible decision
+boundary and be sensitive to noise. - A very large K creates a smoother
+decision boundary but may overlook local patterns. - K should be
+selected using validation or cross-validation, not simply chosen because
+it gives the best training accuracy.
+
+Feature scaling is especially important for KNN. If one feature is
+measured in thousands and another in fractions, the large-scale feature
+may dominate Euclidean distance. Standardization or normalization should
+generally be fitted on the training data and then applied to validation
+and test data.
+
+Advantages: - Simple to understand and implement. - Makes few
+assumptions about the shape of the decision boundary. - Can model
+nonlinear boundaries. - Training is relatively simple because the method
+stores the training examples.
+
+Limitations: - Prediction can be slow for large training datasets. -
+Performance can deteriorate in high-dimensional spaces (the curse of
+dimensionality). - Sensitive to irrelevant features and feature
+scaling. - Requires a meaningful distance measure. - The model can
+require substantial memory because it retains training observations.
+
+Example: A retailer predicts whether a customer will respond to a
+promotion. KNN compares the customer with previous customers who have
+similar purchasing frequency, average order value, and website activity.
+If most of the nearest customers responded, KNN predicts a response.
+
+======================================================================
+4. DECISION TREE CLASSIFICATION
+======================================================================
+
+A decision tree predicts a class by applying a sequence of feature-based
+rules. Each internal node tests a feature, each branch represents an
+outcome of the test, and each leaf node gives a predicted class or class
+distribution.
+
+A tree is built by repeatedly splitting the training data into groups
+that are more homogeneous with respect to the target.
+
+Common split criteria: - Gini impurity: measures how often a randomly
+selected observation would be incorrectly labelled if it were labelled
+according to the class distribution in a node. - Entropy: measures
+uncertainty in the class distribution. - Information gain: reduction in
+entropy after a split.
+
+For a node with class proportions p1, p2, …, pc: Gini impurity = 1 -
+sum(pk squared) Entropy = -sum(pk * log2(pk)), where terms with pk = 0
+are treated as zero.
+
+A pure node contains observations from only one class and has zero Gini
+impurity and zero entropy.
+
+Important tree hyperparameters: - max_depth: maximum depth of the
+tree. - min_samples_split: minimum number of observations required to
+split an internal node. - min_samples_leaf: minimum number of
+observations required in a leaf. - max_leaf_nodes: maximum number of
+leaf nodes. - criterion: split-quality measure, such as Gini impurity or
+entropy.
+
+Overfitting: A very deep tree can learn noise and details specific to
+the training dataset. It may achieve high training accuracy but perform
+poorly on unseen data. Limiting depth, increasing minimum leaf size, or
+pruning can improve generalization.
+
+Advantages: - Easy to explain and visualize. - Can capture nonlinear
+relationships and feature interactions. - Usually does not require
+feature scaling. - Can work with numerical and categorical predictors,
+depending on implementation and encoding.
+
+Limitations: - Individual trees can be unstable: small changes in data
+may produce a different tree. - Deep trees can overfit. - A single tree
+may be less accurate than an ensemble. - Greedy split selection does not
+guarantee a globally optimal tree.
+
+Example: A lender creates a tree to classify applications as low or high
+default risk. The first split might test debt-to-income ratio. A later
+split might test employment length. The final leaf assigns a risk class
+based on the training examples in that leaf.
+
+======================================================================
+5. RANDOM FOREST CLASSIFICATION
+======================================================================
+
+Random forest is an ensemble method that combines many decision trees.
+It uses two main sources of randomness: - Bootstrap sampling: each tree
+is trained on a sample drawn with replacement from the training data. -
+Random feature selection: at each split, the tree considers only a
+random subset of features.
+
+For classification, the forest commonly predicts the class receiving the
+most votes across trees. It may also estimate class probabilities by
+aggregating tree-level probabilities or votes, depending on the
+implementation.
+
+Why it can work well: Individual decision trees can have high variance.
+Averaging predictions from many diverse trees often reduces variance and
+improves generalization.
+
+Important hyperparameters: - n_estimators: number of trees in the
+forest. - max_features: number of features considered when looking for a
+split. - max_depth: maximum depth of each tree. - min_samples_split:
+minimum observations required to split a node. - min_samples_leaf:
+minimum observations required in a leaf. - class_weight: optional
+weighting to give more importance to certain classes.
+
+Advantages: - Often performs well on tabular data. - Captures nonlinear
+relationships and interactions. - Usually requires little feature
+scaling. - More robust than a single decision tree. - Can provide
+feature-importance estimates.
+
+Limitations: - Less interpretable than a single small decision tree. -
+Can require more memory and computation. - Feature importance can be
+misleading when predictors are correlated or have different measurement
+properties. - A large forest may be difficult to explain to
+non-technical stakeholders.
+
+Out-of-bag evaluation: Because each bootstrap sample leaves out some
+training observations, those omitted observations can be used to
+estimate performance for the corresponding tree. Aggregating these
+predictions gives an out-of-bag estimate. It is useful, but it does not
+replace a separate test set when an unbiased final evaluation is
+required.
+
+Example: An insurance company predicts whether a policyholder will make
+a claim. A random forest combines many trees trained on different
+bootstrap samples and feature subsets. The final prediction is based on
+the forest’s aggregated vote.
+
+======================================================================
+6. SUPPORT VECTOR MACHINE (SVM)
+======================================================================
+
+A support vector machine is a supervised learning method that finds a
+decision boundary separating classes. In its basic form, a linear SVM
+selects a hyperplane that maximizes the margin between the closest
+observations from different classes.
+
+The observations closest to the decision boundary are called support
+vectors. They help determine the position of the boundary.
+
+Soft-margin SVM: Real-world datasets are often not perfectly separable.
+A soft-margin SVM allows some observations to be inside the margin or
+misclassified. The parameter C controls the trade-off between a wider
+margin and classification errors: - A large C penalizes training errors
+more strongly and can produce a narrower margin. - A small C allows more
+violations and can produce a wider, more regularized boundary.
+
+Kernel trick: A kernel allows an SVM to model nonlinear decision
+boundaries without explicitly calculating a transformation into a
+high-dimensional feature space.
+
+Common kernels: - Linear: suitable when a linear boundary is
+reasonable. - Polynomial: models interactions through polynomial feature
+relationships. - Radial basis function (RBF): can model flexible
+nonlinear boundaries.
+
+Important considerations: - Feature scaling is usually essential. - C
+and kernel parameters should be tuned using cross-validation. - SVM
+probability estimates may require additional calibration or fitting
+procedures, depending on the implementation. - Training can become
+expensive for large datasets, particularly with nonlinear kernels.
+
+Advantages: - Effective in high-dimensional feature spaces. - Can model
+nonlinear boundaries using kernels. - Often performs well when classes
+have a clear margin.
+
+Limitations: - Less directly interpretable than logistic regression or a
+small tree. - Requires careful scaling and hyperparameter tuning. - Can
+be computationally expensive on large datasets. - Probability estimates
+are not always available by default.
+
+Example: An image-processing system classifies handwritten digits. An
+RBF-kernel SVM can learn nonlinear boundaries between digit classes
+using extracted image features.
+
+======================================================================
+7. NAIVE BAYES
+======================================================================
+
+Naive Bayes is a family of probabilistic classifiers based on Bayes’
+theorem. It estimates the probability of a class given observed
+features.
+
+Bayes’ theorem: P(Class | Features) = P(Features | Class) * P(Class) /
+P(Features)
+
+Naive Bayes makes a conditional independence assumption: features are
+treated as independent of one another given the class. This assumption
+is often unrealistic, but the classifier can still perform well in
+practice.
+
+Common variants: - Gaussian Naive Bayes: assumes each numerical feature
+follows a Gaussian (normal) distribution within each class. -
+Multinomial Naive Bayes: commonly used for count data, such as word
+counts in text classification. - Bernoulli Naive Bayes: commonly used
+for binary features, such as whether a word appears in a document.
+
+Advantages: - Fast to train and predict. - Often effective for text
+classification. - Works with relatively small training datasets. -
+Produces probabilistic predictions. - Can handle high-dimensional sparse
+data, especially in text applications.
+
+Limitations: - The conditional independence assumption may be
+unrealistic. - Correlated features can lead to poor probability
+estimates. - Gaussian Naive Bayes may be inappropriate when numerical
+feature distributions are far from its assumptions. - Probability
+estimates can be poorly calibrated even when class predictions are
+useful.
+
+Smoothing: In count-based Naive Bayes, a feature value not observed with
+a class in the training data could otherwise produce a zero probability.
+Additive smoothing, such as Laplace smoothing, adds a small value to
+counts to avoid zero probabilities.
+
+Example: A customer-support system classifies incoming messages as
+billing, technical support, or account access. Multinomial Naive Bayes
+can use word counts to estimate the most likely category.
+
+======================================================================
+8. GRADIENT BOOSTING AND RELATED METHODS
+======================================================================
+
+Gradient boosting is an ensemble technique that builds models
+sequentially. Each new weak learner is trained to improve the current
+ensemble, often by fitting the negative gradient of a chosen loss
+function.
+
+For classification, boosting commonly combines shallow decision trees.
+The ensemble’s predictions are updated stage by stage to reduce a
+classification loss.
+
+Important concepts: - Learning rate: controls the contribution of each
+new learner. A smaller learning rate often requires more trees. -
+n_estimators: number of boosting stages or trees. - max_depth: controls
+the complexity of individual trees. - Subsampling: using a fraction of
+training observations can add regularization in some implementations.
+
+Popular gradient-boosting implementations include: - XGBoost: an
+optimized gradient-boosting library with regularization and efficient
+training features. - LightGBM: a gradient-boosting framework designed
+for efficient training, particularly on larger datasets. - CatBoost: a
+gradient-boosting library with support for categorical features and
+methods intended to reduce prediction shift.
+
+Advantages: - Often highly competitive on structured/tabular data. - Can
+capture nonlinear patterns and feature interactions. - Offers many
+controls for regularization and performance. - Can model complex
+relationships without extensive manual feature transformations.
+
+Limitations: - Requires careful hyperparameter tuning. - Can overfit if
+model complexity is not controlled. - Training and interpretation can be
+more involved than for simpler models. - Feature importance does not
+automatically explain causality.
+
+Example: A subscription business predicts customer churn. A
+gradient-boosting classifier combines many sequential trees to improve
+predictions based on usage, tenure, support contacts, and billing
+history.
+
+======================================================================
+9. NEURAL NETWORK CLASSIFICATION
+======================================================================
+
+A neural network is a model made of connected computational units
+arranged in layers. For classification, hidden layers learn
+representations of the input features, and an output layer produces
+class scores or probabilities.
+
+Common output configurations: - Binary classification: often one sigmoid
+output for the positive class. - Multiclass classification: often one
+softmax output per class, with probabilities summing to one. -
+Multilabel classification: often one sigmoid output per label, because
+multiple labels may be true simultaneously.
+
+Training generally involves: 1. A forward pass to calculate predictions.
+2. A loss function to measure prediction error. 3. Backpropagation to
+calculate gradients. 4. An optimizer, such as stochastic gradient
+descent or Adam, to update parameters. 5. Repeated training over batches
+and epochs.
+
+Common classification losses: - Binary cross-entropy for binary
+classification. - Categorical cross-entropy for mutually exclusive
+multiclass classification. - Binary cross-entropy applied independently
+to labels for many multilabel tasks.
+
+Advantages: - Can learn complex nonlinear patterns. - Flexible
+architecture for text, images, audio, and other data. - Can learn useful
+feature representations from raw or minimally processed inputs.
+
+Limitations: - Often needs substantial data and computation. - Requires
+choices about architecture, optimization, and regularization. - Can be
+difficult to interpret. - May be unnecessary for small tabular datasets
+where simpler methods work well.
+
+Example: A neural network classifies product photographs into categories
+such as shoes, bags, and clothing. The final softmax layer returns a
+probability distribution over the categories.
+
+======================================================================
+10. COMPARISON OF CLASSIFICATION METHODS
+======================================================================
+
+Logistic regression: - Best-known strengths: interpretability, speed,
+probability output, strong baseline. - Main caution: basic form has a
+linear log-odds boundary.
+
+K-nearest neighbors: - Best-known strengths: simple, flexible local
+decision boundaries. - Main caution: sensitive to scaling, distance
+choice, and high dimensionality.
+
+Decision tree: - Best-known strengths: explainable rules, nonlinear
+splits, little scaling needed. - Main caution: instability and
+overfitting.
+
+Random forest: - Best-known strengths: strong general-purpose tabular
+performance, reduced variance relative to a single tree. - Main caution:
+lower interpretability and greater resource use.
+
+Support vector machine: - Best-known strengths: margin-based
+classification and nonlinear kernels. - Main caution: scaling and tuning
+are important; large datasets can be expensive.
+
+Naive Bayes: - Best-known strengths: speed and effectiveness in many
+text tasks. - Main caution: conditional independence assumption.
+
+Gradient boosting: - Best-known strengths: strong performance on
+structured data and flexible nonlinear modeling. - Main caution: tuning
+and overfitting control are important.
+
+Neural network: - Best-known strengths: flexible learning for complex
+data such as images, text, and audio. - Main caution: data, compute,
+tuning, and interpretability requirements.
+
+There is no universally best classification algorithm. The best choice
+depends on the dataset, target, costs of errors, data volume,
+interpretability requirements, deployment constraints, and evaluation
+results.
+
+======================================================================
+11. CLASSIFICATION WORKFLOW
+======================================================================
+
+A reliable classification project typically follows these steps:
+
+Step 1 — Define the problem. Specify the target classes, prediction
+time, intended users, and consequences of errors. Confirm that the
+target is actually available at prediction time.
+
+Step 2 — Inspect the data. Check data types, missing values, duplicates,
+class frequencies, unusual values, and possible data leakage. Understand
+how each feature is generated.
+
+Step 3 — Split the data. Create training, validation, and test datasets.
+For classification, stratified splitting can preserve approximate class
+proportions in each subset. For time-dependent data, use a chronological
+split rather than random splitting when that better reflects deployment.
+
+Step 4 — Preprocess the data. Impute missing values, encode categorical
+variables, and scale numerical features when required. Fit preprocessing
+steps on the training data only. Apply the fitted transformations to
+validation and test data. This prevents information leakage.
+
+Step 5 — Establish a baseline. Use a simple baseline, such as predicting
+the majority class, and a straightforward model such as logistic
+regression. A complex model is useful only if it improves on an
+appropriate baseline.
+
+Step 6 — Train candidate models. Try methods that match the data and
+project requirements. Use cross-validation on the training data to
+compare models and tune hyperparameters.
+
+Step 7 — Select a decision threshold. For probability-producing
+classifiers, the default threshold of 0.5 is not always appropriate.
+Select a threshold using validation data and the relative costs of false
+positives and false negatives.
+
+Step 8 — Evaluate once on the test set. After model selection, use the
+test set for a final estimate of generalization performance. Avoid
+repeatedly tuning against the test set.
+
+Step 9 — Interpret and communicate. Report the metrics that matter for
+the use case, explain limitations, and describe how the model should be
+monitored.
+
+Step 10 — Monitor after deployment. Track changes in feature
+distributions, class prevalence, prediction quality, calibration, and
+business outcomes. Reassess the model when data or business processes
+change.
+
+======================================================================
+12. CLASSIFICATION EVALUATION METRICS
+======================================================================
+
+A confusion matrix compares predicted labels with actual labels.
+
+For binary classification: - True Positive (TP): actual positive,
+predicted positive. - True Negative (TN): actual negative, predicted
+negative. - False Positive (FP): actual negative, predicted positive. -
+False Negative (FN): actual positive, predicted negative.
+
+Accuracy: Accuracy = (TP + TN) / (TP + TN + FP + FN) Accuracy is the
+proportion of all predictions that are correct.
+
+Precision: Precision = TP / (TP + FP) Precision answers: among
+observations predicted positive, what proportion are actually positive?
+
+Recall (sensitivity): Recall = TP / (TP + FN) Recall answers: among all
+actual positives, what proportion did the model identify?
+
+Specificity: Specificity = TN / (TN + FP) Specificity measures the
+proportion of actual negatives correctly identified.
+
+F1-score: F1 = 2 * (Precision * Recall) / (Precision + Recall) F1 is the
+harmonic mean of precision and recall. It balances the two metrics but
+does not include true negatives directly.
+
+Balanced accuracy: For binary classification, balanced accuracy is the
+average of sensitivity and specificity. It is useful when class
+frequencies are unequal.
+
+ROC curve and ROC-AUC: The receiver operating characteristic (ROC) curve
+plots true positive rate against false positive rate across
+classification thresholds. ROC-AUC measures the area under this curve. A
+value closer to 1 indicates stronger ranking discrimination; 0.5
+corresponds to random ranking in the usual binary setting.
+
+Precision-recall curve: A precision-recall curve shows precision against
+recall across thresholds. It is often especially informative when the
+positive class is rare. Average precision is a common summary measure,
+but it is not identical to every possible numerical calculation of area
+under a precision-recall curve.
+
+Log loss: Log loss evaluates predicted probabilities and penalizes
+confident incorrect predictions. Lower is better. It assesses
+probability quality rather than only the final class label.
+
+Calibration: A classifier is calibrated when, among observations
+assigned a predicted probability near 0.70, approximately 70 percent are
+positive over the relevant population. Discrimination and calibration
+are different: a model can rank cases well but produce poorly calibrated
+probabilities.
+
+Multiclass evaluation: Precision, recall, and F1 can be averaged in
+several ways: - Macro average: calculate the metric separately for each
+class and take the unweighted mean. - Micro average: aggregate the
+contributions of all classes before calculating the metric. - Weighted
+average: average class metrics weighted by each class’s support (number
+of actual observations).
+
+The averaging method should be stated because macro, micro, and weighted
+results can differ substantially.
+
+======================================================================
+13. CLASS IMBALANCE AND THRESHOLD SELECTION
+======================================================================
+
+Class imbalance occurs when one target class is much more common than
+another. For example, 98 percent of transactions may be legitimate and
+only 2 percent fraudulent.
+
+Why accuracy can mislead: A classifier that predicts “legitimate” for
+every transaction would achieve 98 percent accuracy in this example,
+while detecting no fraud. High accuracy alone does not demonstrate
+useful fraud detection.
+
+Possible approaches: - Use class weights to increase the penalty for
+errors on the minority class. - Oversample the minority class in the
+training data. - Undersample the majority class in the training data. -
+Use methods such as SMOTE to generate synthetic minority examples, with
+care. - Adjust the classification threshold. - Evaluate with precision,
+recall, F1, balanced accuracy, PR-AUC, or cost-based measures as
+appropriate.
+
+Important leakage warning: Resampling must be performed only inside the
+training portion of each validation fold. Do not oversample before
+splitting the full dataset, because synthetic or duplicated information
+can leak into validation or test data.
+
+Precision-recall trade-off: Lowering the positive-class threshold
+generally increases recall and may reduce precision. Raising the
+threshold generally increases precision and may reduce recall. The exact
+effect depends on the model and data.
+
+The appropriate threshold depends on the consequences of errors. In a
+disease-screening context, missing a true case may be especially costly,
+so high recall may be prioritized. In an expensive manual-review
+workflow, false alarms may be costly, so precision may receive more
+emphasis.
+
+======================================================================
+14. OVERFITTING, UNDERFITTING, AND GENERALIZATION
+======================================================================
+
+Overfitting occurs when a model learns patterns specific to the training
+data, including noise, and performs worse on new observations. Typical
+signs include very high training performance and substantially lower
+validation performance.
+
+Underfitting occurs when a model is too simple to capture important
+patterns. It often performs poorly on both training and validation data.
+
+Generalization is a model’s ability to perform well on data that was not
+used to fit it.
+
+Common ways to reduce overfitting: - Use cross-validation for model and
+hyperparameter selection. - Apply regularization. - Limit decision-tree
+depth or increase minimum leaf size. - Reduce unnecessary features. -
+Collect more representative training data. - Use early stopping where
+appropriate. - Avoid leakage and repeated tuning on the test set.
+
+The goal is not to maximize training accuracy. The goal is to achieve
+reliable performance on future observations.
+
+======================================================================
+15. DATA LEAKAGE
+======================================================================
+
+Data leakage occurs when information unavailable at the intended
+prediction time is used during model development or evaluation. Leakage
+can make performance look unrealistically good.
+
+Examples: - Including a feature recorded after the event the model is
+supposed to predict. - Scaling or imputing the entire dataset before
+splitting into training and test sets. - Performing oversampling before
+the train/test split. - Using the test set repeatedly to choose features
+or hyperparameters. - Allowing records from the same person to appear in
+both training and test sets when the deployment task requires prediction
+for entirely new people.
+
+Prevention: - Define the prediction time and available information. -
+Split data before fitting preprocessing transformations. - Use pipelines
+so transformations are fitted only on training folds. - Use group-based
+splitting when observations are grouped by person, customer, hospital,
+or another entity. - Use time-based splitting for future prediction
+tasks. - Keep the final test set untouched until final evaluation.
+
+======================================================================
+16. FEATURE IMPORTANCE AND MODEL EXPLANATION
+======================================================================
+
+Feature importance describes how much a feature contributes to a model’s
+predictions under a particular importance method. It does not
+automatically establish that the feature causes the target.
+
+Common approaches: - Logistic regression coefficients: show the
+direction and magnitude of a feature’s association with the log-odds,
+conditional on the other model features and the model specification. -
+Decision-tree impurity importance: measures how much a feature reduces
+split impurity across the tree or ensemble. It can favor features with
+many possible split points. - Permutation importance: measures the
+reduction in model performance after randomly shuffling one feature. It
+reflects reliance of the fitted model on that feature for the chosen
+evaluation data and metric. - SHAP values: attribute contributions to
+individual predictions using a game-theoretic framework. Interpretation
+requires care, especially with correlated features and the chosen
+background distribution.
+
+A feature can be predictive without being causal. For causal claims, a
+separate causal design and assumptions are required.
+
+======================================================================
+17. PRACTICAL MODEL-SELECTION GUIDANCE
+======================================================================
+
+If interpretability and a probability baseline are priorities: Start
+with logistic regression. Consider a shallow decision tree if rule-based
+explanations are important.
+
+If the dataset is tabular and nonlinear relationships are expected:
+Compare random forest and gradient boosting with a simple baseline.
+
+If the dataset is high-dimensional and a margin-based boundary is
+suitable: Consider a support vector machine. Scale features and tune the
+kernel and regularization parameters.
+
+If the task is text classification with word counts: Consider
+Multinomial Naive Bayes as a fast baseline. Also compare logistic
+regression or a suitable linear SVM.
+
+If the dataset is small and a local similarity assumption is reasonable:
+KNN may be worth testing, but scale features and validate K carefully.
+
+If the input consists of complex images, audio, or text: Neural networks
+may be appropriate, especially when sufficient data and computational
+resources are available.
+
+These are starting points, not universal rules. Always compare models
+using a validation strategy that matches the real prediction setting.
+
+======================================================================
+18. COMMON MISCONCEPTIONS
+======================================================================
+
+Misconception: Logistic regression is a regression algorithm and cannot
+classify. Correction: Logistic regression is widely used for
+classification because it estimates class probabilities and assigns
+classes using a threshold.
+
+Misconception: A model with 99 percent accuracy is always excellent.
+Correction: Accuracy can be misleading with imbalanced classes or
+unequal error costs. Inspect the confusion matrix and relevant metrics.
+
+Misconception: Random forest is always better than a decision tree.
+Correction: Random forest often improves predictive performance, but a
+small decision tree may be easier to explain and may be preferable when
+interpretability is essential.
+
+Misconception: Feature importance proves causation. Correction:
+Predictive importance is not causal evidence.
+
+Misconception: The test set can be used repeatedly during tuning.
+Correction: Repeated test-set use creates indirect leakage and makes the
+final estimate optimistic. Use validation or cross-validation for
+selection.
+
+Misconception: A probability of 0.90 means the model is correct 90
+percent of the time for that individual prediction. Correction: A
+probability is an estimate. Calibration is assessed across groups of
+predictions, not guaranteed for one individual case.
+
+Misconception: Oversampling the full dataset before splitting is safe.
+Correction: It can leak information into the test set. Resample only
+within training folds.
+
+======================================================================
+19. GLOSSARY
+======================================================================
+
+Algorithm: A procedure used to learn a model from data. Baseline: A
+simple reference method used to judge whether a more complex model adds
+value. Calibration: Agreement between predicted probabilities and
+observed event frequencies. Class: A category that the classifier
+predicts. Class imbalance: Unequal frequency of target classes.
+Classifier: A fitted model that predicts class labels or class
+probabilities. Confusion matrix: A table comparing actual and predicted
+class labels. Cross-validation: A procedure that repeatedly trains and
+validates a model on different partitions of the training data. Decision
+boundary: The boundary separating regions assigned to different
+predicted classes. Feature: An input variable used by a model.
+Hyperparameter: A configuration value set before or during model
+selection, rather than learned as an ordinary model coefficient. Label:
+The known target category in supervised training data. Model: The fitted
+representation learned from training data. Overfitting: Learning
+training-specific patterns that do not generalize. Precision: The
+proportion of predicted positives that are actually positive. Recall: The
+proportion of actual positives that are correctly identified.
+Regularization: A technique that discourages excessive model complexity.
+Stratified split: A data split designed to preserve approximate class
+proportions. Target: The variable or label the model is intended to
+predict. Test set: Data held back for final evaluation after model
+selection. Training set: Data used to fit model parameters.
+Underfitting: Failure to learn important patterns because the model is
+too simple or constrained. Validation set: Data used to compare models
+and tune hyperparameters. Data leakage: Use of information in training
+or evaluation that would not legitimately be available at prediction
+time.
+
+======================================================================
+20. RAG EVALUATION QUESTIONS
+======================================================================
+
+The following questions are included to test whether a RAG system
+retrieves and combines the correct information. Answers should be
+grounded in this document.
+
+Q1. What is the difference between classification and regression?
+Expected answer: Classification predicts discrete categories; regression
+predicts numeric quantities.
+
+Q2. Why is logistic regression used for classification despite its name?
+Expected answer: It estimates the probability of a class, commonly using
+the sigmoid function for binary classification, and a threshold converts
+that probability into a class label.
+
+Q3. What does a positive logistic regression coefficient mean? Expected
+answer: Holding other included features constant, an increase in the
+feature increases the log-odds of class 1.
+
+Q4. Why should features usually be scaled before KNN? Expected answer:
+Distance calculations can be dominated by features with larger numeric
+scales if features are not scaled.
+
+Q5. What is the main difference between a decision tree and a random
+forest? Expected answer: A decision tree uses one sequence of splits; a
+random forest aggregates predictions from many trees trained with
+bootstrap samples and random feature subsets.
+
+Q6. What is the purpose of the kernel trick in SVM? Expected answer: It
+allows an SVM to model nonlinear decision boundaries through an implicit
+feature-space transformation.
+
+Q7. Which Naive Bayes variant is commonly used for word-count data?
+Expected answer: Multinomial Naive Bayes.
+
+Q8. Why can a model with high accuracy be useless for fraud detection?
+Expected answer: If fraud is rare, predicting the majority legitimate
+class for every transaction can give high accuracy while detecting no
+fraud.
+
+Q9. Define precision and recall. Expected answer: Precision is
+TP/(TP+FP); recall is TP/(TP+FN).
+
+Q10. What is the difference between macro and weighted F1? Expected
+answer: Macro F1 gives each class equal weight; weighted F1 weights each
+class by its support.
+
+Q11. Why must preprocessing be fitted only on training data? Expected
+answer: Fitting preprocessing on all data can expose information from
+validation or test data to model development and cause leakage.
+
+Q12. When should resampling for class imbalance occur? Expected answer:
+Only within the training data, and within each training fold during
+cross-validation.
+
+Q13. What does a low classification threshold generally do to recall?
+Expected answer: It generally increases recall, often at the cost of
+precision.
+
+Q14. Does feature importance prove that a feature causes the target?
+Expected answer: No. Predictive importance does not establish causation.
+
+Q15. What is the difference between overfitting and underfitting?
+Expected answer: Overfitting learns training-specific noise and
+generalizes poorly; underfitting fails to capture important patterns and
+performs poorly even on training data.
+
+======================================================================
+21. MULTI-HOP RAG QUESTIONS
+======================================================================
+
+Q16. A dataset has 98 percent legitimate transactions and 2 percent
+fraudulent transactions. A model predicts every transaction as
+legitimate. What accuracy does it achieve, and why is that metric
+misleading? Expected answer: It achieves 98 percent accuracy, but
+detects no fraud. Accuracy hides the failure on the minority class.
+
+Q17. A bank needs an interpretable baseline that estimates default
+probabilities. Which method is a reasonable starting point, and how
+should its threshold be selected? Expected answer: Logistic regression
+is a reasonable starting point. Select the threshold using validation
+data and the relative costs of false positives and false negatives.
+
+Q18. A dataset contains features measured in euros, years, and
+percentages. Which method among KNN and decision trees is more sensitive
+to feature scaling, and why? Expected answer: KNN is more sensitive
+because it uses distances; features with larger scales can dominate the
+distance calculation. Decision trees generally do not require scaling.
+
+Q19. A text classifier uses word counts. Which Naive Bayes variant is
+appropriate, and what assumption should the user remember? Expected
+answer: Multinomial Naive Bayes is commonly appropriate. Naive Bayes
+assumes features are conditionally independent given the class.
+
+Q20. A random forest has excellent training performance but weak
+validation performance. Name two possible responses. Expected answer:
+Reduce tree complexity, such as limiting max_depth or increasing
+min_samples_leaf; tune hyperparameters with cross-validation;
+investigate leakage; or collect more representative data.
+
+Q21. A medical screening model has a high cost for false negatives.
+Which metric may deserve particular attention, and what threshold change
+may help? Expected answer: Recall (sensitivity) deserves attention.
+Lowering the positive-class threshold may increase recall, although it
+can reduce precision.
+
+Q22. A company wants to predict churn for entirely new customers, but
+multiple records from each customer exist. What split issue should it
+consider? Expected answer: Use group-based splitting so records from the
+same customer do not appear in both training and test sets.
+
+Q23. A classifier ranks positive cases well but its predicted
+probabilities are systematically too high. Which property is weak?
+Expected answer: Calibration is weak. Discrimination and calibration are
+different properties.
+
+Q24. A gradient-boosting model identifies tenure as highly important.
+Can the company conclude that increasing tenure causes lower churn?
+Expected answer: No. Feature importance is predictive evidence, not
+causal evidence. A causal analysis would require a separate design and
+assumptions.
+
+Q25. Why should a final test set not be repeatedly used to select
+hyperparameters? Expected answer: Repeated selection based on test
+performance leaks information from the test set into model development
+and makes the final performance estimate optimistic.
+
+======================================================================
+END OF DOCUMENT
+======================================================================

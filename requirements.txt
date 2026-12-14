@@ -1,0 +1,5 @@
+mistralai==1.9.11
+fastapi
+uvicorn
+chromadb
+python-dotenv
