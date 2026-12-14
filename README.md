@@ -84,8 +84,3 @@ $ .venv/bin/python eval.py
 - `TOP_K` in `rag.py` — number of retrieved chunks (default 6)
 - `CHUNK_SIZE` / `CHUNK_OVERLAP` in `ingest.py` — chunking granularity
 - `CHAT_MODEL` in `rag.py` — e.g. swap to `mistral-medium-latest`
-
-## Notes
-
-- Ingestion rebuilds the whole vector store, so re-run it after changing `docs/`.
-- Never commit your API key — it is read from the `MISTRAL_API_KEY` env var only.
