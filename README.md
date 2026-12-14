@@ -2,7 +2,7 @@
 
 A retrieval-augmented generation (RAG) chatbot that answers questions **strictly from your own documents**, built with Python, FastAPI, Mistral API, and ChromaDB.
 
-![Demo](assets/demo.mp4)
+![Demo](demo.mp4)
 
 > 📹 Demo video: [`assets/demo.mp4`](assets/demo.mp4) — ask the bot questions about an ingested ML classification guide and watch it answer with source citations.
 
