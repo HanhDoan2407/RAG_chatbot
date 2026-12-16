@@ -1,6 +1,6 @@
 # RAG Chatbot — Document-Grounded Q&A Web App
 
-A retrieval-augmented generation (RAG) chatbot that answers questions **strictly from your own documents**, built with Python, FastAPI, Mistral API, and ChromaDB.
+A retrieval-augmented generation (RAG) chatbot that answers questions **strictly from my documents**, built with Python, FastAPI, Mistral API, and ChromaDB.
 
 ## Project Demo
 
